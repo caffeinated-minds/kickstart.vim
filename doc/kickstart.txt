@@ -1,0 +1,123 @@
+*kickstart.txt*  Lean Vim starter for Bash and Python                 *kickstart*
+
+CONTENTS
+    1. Requirements             |kickstart-requirements|
+    2. Commands                 |kickstart-commands|
+    3. Settings                 |kickstart-settings|
+    4. Workflows                |kickstart-workflows|
+    5. Extending                |kickstart-extending|
+
+==============================================================================
+1. Requirements                                      *kickstart-requirements*
+
+Vim 9.0+ with its standard runtime. +job is needed for syntax checks; +terminal
+for explicit execution. Bash and Python 3 are separate optional interpreters.
+Embedded +python3, downloaded plugins, LSP and package managers are unnecessary.
+
+Linux/macOS are implementation targets. Windows Git Bash/native Vim support is
+prepared for follow-up; consult doc/windows.md. See README.md and
+ doc/acceptance.md for actual validation evidence.
+
+==============================================================================
+2. Commands                                              *kickstart-commands*
+
+:Check           Check a saved Bash/Python source file asynchronously. Results
+                 belong to the originating window's |location-list|. Success
+                 clears old diagnostics. Changed/cancelled results are discarded.
+:CheckStop       Cancel the current buffer's outstanding check.
+:Run             Execute the saved current Bash/Python script in a |terminal|.
+                 No script arguments are accepted in 1.0.
+:Test            Run Python unittest discovery in a terminal. Tests execute code.
+:Search {text}   Case-sensitive literal search from |getcwd()|, one result per
+                 matching line, published to |quickfix|. No shell or grep needed.
+:KickstartHealth Report paths, versions and features. No installation or writes.
+
+The working directory is explicit: inspect with :pwd, change with :cd or :lcd.
+Commands do not guess the project root or silently save source files.
+
+Leader defaults to Space. It can be set before sourcing the vimrc.
+
+    <Leader>w       :write
+    <Leader>e       :Explore (bundled netrw)
+    <Leader>b       list/select buffers
+    <Leader>c       :Check
+    <Leader>r       :Run
+    <Leader>t       :Test
+    <Leader>sq      :copen
+    <Leader>q       :lopen
+    <Leader>l       :lopen
+    <Leader><Space> switch buffers
+    <Leader>sf      fuzzy project file picker (type, arrows, Enter, Esc)
+    <Leader>sg      live literal project search
+    <Leader>ss      browse pickers
+    <Leader>sr      resume last picker
+    <Leader>f       :Format (optional shfmt / Ruff)
+    <Esc>           :nohlsearch
+    CTRL-H/J/K/L    move between windows
+
+|:lnext| and |:lprevious| navigate syntax diagnostics. |:cnext| and |:cprevious|
+navigate searches. |:messages| shows command status and process exit codes.
+
+==============================================================================
+3. Settings                                              *kickstart-settings*
+
+Interpreter commands are nonempty Lists of strings, never shell command lines:
+>
+    let g:kickstart_python = ['/path/to/python3']
+    let g:kickstart_bash = ['/path/to/bash']
+<
+Buffer variables of the same name override globals. Invalid explicit overrides
+are errors; they do not silently fall back. Without an override, Python tries
+an activated $VIRTUAL_ENV and platform defaults; Bash uses PATH.
+
+    g:kickstart_local_vimrc          optional personal file sourced last
+    b:kickstart_shell               'bash' explicitly opts this buffer into Bash
+    g:kickstart_open_diagnostics    1 opens result windows; 0 leaves them closed
+    g:kickstart_test_start          unittest start directory; default '.'
+    g:kickstart_test_pattern        unittest filename pattern; default 'test*.py'
+    g:kickstart_test_top            optional unittest top-level directory
+
+Search limits:
+
+    g:kickstart_search_max_files    2000
+    g:kickstart_search_max_results  500
+    g:kickstart_search_max_bytes    1048576 per file
+    g:kickstart_search_max_depth    8 levels below the working directory
+    g:kickstart_search_exclude      exact entry names; replaces default list
+
+g:kickstart_search_max_entries limits total entries examined (default 10000).
+Fixed bounds: 1000 directories and 20000 lines per file. Symlinks, special files,
+NUL-containing files and unreadable files are skipped. Traversal/result limits
+are reported; file size/line exclusions increase the skipped count. There is no
+.gitignore parser or elapsed-time guarantee. See README.md for exclusions.
+
+==============================================================================
+4. Workflows                                             *kickstart-workflows*
+
+Bash checks need a Bash shebang, .bash filename without a conflicting shebang,
+or an explicit b:kickstart_shell override. A plain .sh file is ambiguous.
+Checks use Bash's -n parser; they are not a replacement for a shell linter.
+BASH_ENV/ENV are suppressed for syntax checks, not for explicit script runs.
+
+Python checks use a standard-library helper and compile() without executing the
+source or writing bytecode caches. Probes/checks disable site initialisation.
+Explicit runs/tests use normal Python behaviour and may have side effects.
+
+Completion uses |i_CTRL-N|, |i_CTRL-P| and |i_CTRL-X_CTRL-F|. No embedded Python
+is required. |gg| followed by =G reindents; it is not a full language formatter.
+Normal Vim swap recovery is preserved. Modelines are disabled by default.
+
+==============================================================================
+5. Extending                                             *kickstart-extending*
+
+Use kickstart#check_with(argv, errorformat) for another external checker. The
+caller supplies all arguments, including the current filename. The function
+returns a Vim Job or 0 on reported validation/startup error. It shares saved-file
+validation, cancellation and location-list publishing with :Check. See
+ doc/development.md for a complete example and the maintenance policy.
+
+The buffer variable b:kickstart_last_check holds status/items/title for a
+published result. It is unset when a new check starts. Cancelled or discarded
+checks do not set it.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

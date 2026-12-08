@@ -1,0 +1,14 @@
+# Vim runtime state and locally generated help index
+*.swp
+*.swo
+*~
+/doc/tags
+
+# Python execution/test state (syntax checks do not create this)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local reference archive contains private Vim state and third-party packages.
+/vim/
+/vim.zip
